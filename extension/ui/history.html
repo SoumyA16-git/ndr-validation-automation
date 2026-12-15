@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Submission History - NDR Validation Automation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <div class="header-bar">
+      <h1 class="header-title">NDR Validation Automation - Submission History</h1>
+      <span id="historyCount" style="font-size: 11px; color: var(--text-muted);">0 records</span>
+    </div>
+
+    <div class="nav-tabs">
+      <button id="navHistory" class="btn-primary">Submission History</button>
+      <button id="navSettings">Settings &amp; Backups</button>
+      <button id="navRecovery">Recovery &amp; Reconciliation</button>
+    </div>
+
+    <div id="historyAlert" class="notice hidden"></div>
+
+    <div class="section-block">
+      <div class="toolbar">
+        <input id="searchAwbInput" type="text" placeholder="Search AWB...">
+        <select id="statusFilterSelect">
+          <option value="">All Statuses</option>
+          <option value="SUBMITTED">Submitted</option>
+          <option value="SKIPPED_DUPLICATE">Duplicate (Profile)</option>
+          <option value="SKIPPED_CROSS_PROFILE">Duplicate (Cross-Profile)</option>
+          <option value="FAILED">Failed</option>
+          <option value="UNCERTAIN">Uncertain</option>
+          <option value="PENDING">Pending</option>
+          <option value="DRY_RUN_OK">Dry Run Verified</option>
+        </select>
+        <select id="batchFilterSelect">
+          <option value="">All Batches</option>
+        </select>
+        <input id="dateFromInput" type="date" title="From date">
+        <input id="dateToInput" type="date" title="To date">
+        <button id="applyFiltersBtn" class="btn-primary">Filter</button>
+      </div>
+      <div class="btn-row">
+        <button id="exportAllBtn">Export Filtered CSV</button>
+        <button id="exportSuccessBtn">Export Successful</button>
+        <button id="exportDupBtn">Export Duplicates</button>
+        <button id="exportFailedBtn">Export Failed</button>
+        <button id="exportUncertainBtn">Export Uncertain</button>
+      </div>
+    </div>
+
+    <div class="section-block" style="overflow-x: auto;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>AWB</th>
+            <th>Shipment Type</th>
+            <th>DC Code</th>
+            <th>Validation Date</th>
+            <th>Failed Reason</th>
+            <th>Proof Filename</th>
+            <th>Status</th>
+            <th>Submission Timestamp</th>
+            <th>Batch ID</th>
+            <th>Error Details</th>
+          </tr>
+        </thead>
+        <tbody id="historyTableBody"></tbody>
+      </table>
+      <div class="toolbar" style="margin-top: 8px; margin-bottom: 0;">
+        <button id="prevPageBtn" class="btn-compact">Previous</button>
+        <span id="pageLabel">Page 1</span>
+        <button id="nextPageBtn" class="btn-compact">Next</button>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="history.js"></script>
+</body>
+</html>

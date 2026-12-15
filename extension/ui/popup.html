@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NDR Validation Automation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="popup-shell">
+    <div class="header-bar">
+      <h1 class="header-title">NDR Validation</h1>
+      <span id="popupStateBadge" class="status-ok">Ready</span>
+    </div>
+
+    <div class="section-block">
+      <div class="kv-grid">
+        <span class="kv-label">Form:</span>
+        <span id="popupForm" class="kv-value">Detecting...</span>
+        <span class="kv-label">Database:</span>
+        <span id="popupDb" class="kv-value">Checking...</span>
+        <span class="kv-label">Current AWB:</span>
+        <span id="popupAwb" class="kv-value mono">-</span>
+        <span class="kv-label">Progress:</span>
+        <span id="popupProgress" class="kv-value">0 / 0</span>
+      </div>
+    </div>
+
+    <div id="popupAlert" class="notice notice-warn hidden"></div>
+    <div id="popupSetupActions" class="btn-row btn-row-equal hidden" style="margin-bottom: 6px;">
+      <button id="popupNewProfileBtn" class="btn-primary btn-compact">Create New Profile</button>
+      <button id="popupRecoverBtn" class="btn-compact">Recover Existing</button>
+    </div>
+
+    <div class="btn-row btn-row-equal" style="margin-bottom: 6px;">
+      <button id="openPanelBtn" class="btn-primary">Open Side Panel</button>
+    </div>
+    <div class="footer-nav">
+      <button id="openHistoryBtn" class="btn-compact">History</button>
+      <button id="openSettingsBtn" class="btn-compact">Settings</button>
+      <button id="openRecoveryBtn" class="btn-compact">Recovery</button>
+    </div>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

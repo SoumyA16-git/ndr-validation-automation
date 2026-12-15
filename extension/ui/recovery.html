@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Recovery &amp; Reconciliation - NDR Validation Automation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <div class="header-bar">
+      <h1 class="header-title">NDR Validation Automation - Recovery &amp; Reconciliation</h1>
+      <button id="refreshRecoveryBtn" class="btn-compact">Refresh</button>
+    </div>
+
+    <div class="nav-tabs">
+      <button id="navHistory">Submission History</button>
+      <button id="navSettings">Settings &amp; Backups</button>
+      <button id="navRecovery" class="btn-primary">Recovery &amp; Reconciliation</button>
+    </div>
+
+    <div id="recoveryAlert" class="notice hidden"></div>
+
+    <div id="profileRecoverySection" class="section-block hidden">
+      <div class="section-heading">Chrome Profile Identity Recovery</div>
+      <p style="margin: 0 0 8px 0;">
+        This Chrome profile's local identity is missing or disconnected, while existing profile databases exist on this computer. Select a profile database to re-bind or explicitly initialize a brand new isolated profile.
+      </p>
+      <table class="data-table" style="margin-bottom: 8px;">
+        <thead>
+          <tr>
+            <th>Profile UUID</th>
+            <th>DB Status</th>
+            <th>Total AWBs</th>
+            <th>Submitted</th>
+            <th>Backups</th>
+            <th>Last Activity</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="profileCandidatesBody"></tbody>
+      </table>
+      <button id="createNewProfileBtn">Create Brand New Empty Profile Instead</button>
+    </div>
+
+    <div class="section-block">
+      <div class="section-heading">Uncertain Submissions Requiring Manual Verification</div>
+      <p style="margin: 0 0 8px 0; color: var(--text-muted);">
+        Uncertain AWBs are permanently locked against automatic retry. Verify against your Google Form responses (or import the response CSV in Settings) before resolving.
+      </p>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>AWB</th>
+            <th>Shipment Type</th>
+            <th>DC Code</th>
+            <th>Date</th>
+            <th>Failed Reason</th>
+            <th>Proof</th>
+            <th>Details</th>
+            <th>Verification Evidence &amp; Resolution</th>
+          </tr>
+        </thead>
+        <tbody id="uncertainTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <script type="module" src="recovery.js"></script>
+</body>
+</html>

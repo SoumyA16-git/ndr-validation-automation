@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Settings - NDR Validation Automation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <div class="header-bar">
+      <h1 class="header-title">NDR Validation Automation - Settings</h1>
+      <span id="profileBadge" class="mono" style="font-size: 11px; color: var(--text-muted);"></span>
+    </div>
+
+    <div class="nav-tabs">
+      <button id="navHistory">Submission History</button>
+      <button id="navSettings" class="btn-primary">Settings &amp; Backups</button>
+      <button id="navRecovery">Recovery &amp; Reconciliation</button>
+    </div>
+
+    <div id="settingsAlert" class="notice hidden"></div>
+
+    <div class="section-block">
+      <div class="section-heading">Timing &amp; Reliability Preferences</div>
+      <div class="form-grid" style="max-width: 520px;">
+        <label class="field-label" for="pacingMsInput">Submission Pacing (ms):</label>
+        <input id="pacingMsInput" type="number" min="500" max="15000" step="250">
+
+        <label class="field-label" for="elementTimeoutInput">Element Timeout (ms):</label>
+        <input id="elementTimeoutInput" type="number" min="3000" max="60000" step="1000">
+
+        <label class="field-label" for="uploadTimeoutInput">Upload Timeout (ms):</label>
+        <input id="uploadTimeoutInput" type="number" min="5000" max="180000" step="1000">
+
+        <label class="field-label" for="safeRetryInput">Pre-Submit Safe Retries:</label>
+        <input id="safeRetryInput" type="number" min="0" max="3" step="1">
+      </div>
+      <div style="margin-top: 8px;">
+        <button id="saveGlobalBtn" class="btn-primary">Save Timing Settings</button>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-heading">Authorized CSV AWB Import (External / Prior Submissions)</div>
+      <p style="margin: 0 0 8px 0; color: var(--text-muted);">
+        Import an authorized Google Form response CSV or single-column AWB CSV to record previously submitted AWBs and prevent duplicates locally. Open the target Google Form in Chrome first.
+      </p>
+      <div class="btn-row">
+        <button id="importCsvFileBtn">Import CSV File...</button>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-heading">Hub Machine Health Check</div>
+      <p style="margin: 0 0 8px 0; color: var(--text-muted);">
+        Verify Native Messaging Host, SQLite integrity, shared duplicate guard, Debugger API, and form readiness on this PC before starting a daily batch.
+      </p>
+      <div class="toolbar">
+        <button id="runHealthCheckBtn" class="btn-primary">Run System Health Check</button>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Check</th>
+            <th>Result</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody id="healthTableBody">
+          <tr><td colspan="3">Click "Run System Health Check" to inspect this system.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-block">
+      <div class="section-heading">Profile SQLite Backups</div>
+      <div class="toolbar">
+        <button id="createBackupBtn" class="btn-primary">Create Backup Now</button>
+        <button id="refreshBackupsBtn">Refresh List</button>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Backup Filename</th>
+            <th>Size (bytes)</th>
+            <th>Created (UTC)</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="backupsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <script type="module" src="settings.js"></script>
+</body>
+</html>

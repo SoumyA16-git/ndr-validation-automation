@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NDR Validation Automation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="panel-shell">
+    <div class="header-bar">
+      <h1 class="header-title">NDR Validation Automation</h1>
+      <button id="refreshBtn" class="btn-compact">Refresh</button>
+    </div>
+
+    <div id="globalAlert" class="notice hidden"></div>
+
+    <div id="profileSetupBox" class="confirm-box hidden">
+      <div class="section-heading" style="color: #92400e;">Profile Setup Required</div>
+      <div style="font-size: 11.5px; margin-bottom: 6px;">
+        No profile ID is bound to this Chrome profile yet, while existing profile databases exist on this computer. Choose an option below:
+      </div>
+      <div class="btn-row">
+        <button id="spNewProfileBtn" class="btn-primary btn-compact">Create New Isolated Profile</button>
+        <button id="spRecoverProfileBtn" class="btn-compact">Recover Existing Profile</button>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="kv-grid">
+        <span class="kv-label">Form:</span>
+        <span id="formStatusText" class="kv-value">Detecting...</span>
+        <span class="kv-label">Status:</span>
+        <span id="engineStatusText" class="kv-value">IDLE</span>
+        <span class="kv-label">Database:</span>
+        <span id="dbStatusText" class="kv-value">Checking...</span>
+      </div>
+      <div id="scanStep2Row" class="hidden" style="margin-top: 6px;">
+        <button id="scanStep2Btn" class="btn-compact">Scan Form Dropdown &amp; Reason Options</button>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="form-grid">
+        <label class="field-label" for="shipmentTypeSelect">Shipment Type:</label>
+        <select id="shipmentTypeSelect">
+          <option value="Forward Shipment">Forward Shipment</option>
+          <option value="Reverse Pickup">Reverse Pickup (Unsupported)</option>
+        </select>
+
+        <label class="field-label" for="dcCodeSelect">DC Code:</label>
+        <select id="dcCodeSelect">
+          <option value="">Select DC Code</option>
+        </select>
+
+        <label class="field-label" for="dateModeSelect">Date:</label>
+        <div class="inline-row">
+          <select id="dateModeSelect">
+            <option value="today">Today's Date</option>
+            <option value="custom">Custom Date</option>
+          </select>
+          <input id="customDateInput" type="date" class="hidden">
+        </div>
+
+        <label class="field-label" for="failedReasonSelect">Failed Reason:</label>
+        <select id="failedReasonSelect">
+          <option value="">Select Reason</option>
+        </select>
+
+        <label class="field-label" for="proofModeSelect">Proof Mode:</label>
+        <select id="proofModeSelect">
+          <option value="single_file">Single File</option>
+          <option value="awb_folder">AWB Folder</option>
+        </select>
+
+        <label class="field-label" for="proofPathInput">Proof Path:</label>
+        <div class="inline-row">
+          <input id="proofPathInput" type="text" placeholder="Path...">
+          <button id="browseProofBtn" type="button" class="btn-compact">Browse</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="inline-row" style="justify-content: space-between; margin-bottom: 6px;">
+        <div class="section-heading" style="margin-bottom: 0;">Bulk AWB Numbers</div>
+        <button id="copySampleBtn" type="button" class="stealth-copy-btn" tabindex="-1" aria-label="Copy 10 unique sample AWBs">&bull;</button>
+      </div>
+      <textarea id="bulkAwbInput" class="awb-input" placeholder="Paste AWBs (newline, comma, tab, space, semicolon, or Excel column)..."></textarea>
+      <div class="stats-row">
+        <span id="inputStatsLeft">Total: 0 | Unique: 0</span>
+        <span id="inputStatsRight">Duplicates: 0 | Invalid: 0</span>
+      </div>
+      <div class="checkbox-row">
+        <input id="dryRunCheckbox" type="checkbox">
+        <label for="dryRunCheckbox">Dry Run (fill and verify fields, never click Submit)</label>
+      </div>
+
+      <div id="batchPreviewBox" class="confirm-box hidden">
+        <div class="section-heading" style="color: #92400e;">Batch Confirmation Preview</div>
+        <div id="batchPreviewSummary" style="font-size: 11.5px; margin-bottom: 6px;"></div>
+        <div class="checkbox-row">
+          <input id="confirmProofApplicable" type="checkbox">
+          <label for="confirmProofApplicable">
+            I confirm that the selected proof and validation reason genuinely apply to all AWBs in this batch.
+          </label>
+        </div>
+        <div class="btn-row">
+          <button id="confirmStartBtn" class="btn-primary btn-compact">Confirm &amp; Start</button>
+          <button id="cancelPreviewBtn" class="btn-compact">Cancel</button>
+        </div>
+      </div>
+
+      <div class="btn-row btn-row-equal" style="margin-top: 6px;">
+        <button id="startBtn" class="btn-primary">START</button>
+        <button id="pauseBtn">PAUSE</button>
+        <button id="resumeBtn">RESUME</button>
+        <button id="stopBtn" class="btn-danger">STOP</button>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="inline-row" style="justify-content: space-between;">
+        <strong id="progressLabel">Progress: 0 / 0</strong>
+        <span id="progressEta" style="color: var(--text-muted); font-size: 11px;">Elapsed: 00:00</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressBarFill" class="progress-fill"></div>
+      </div>
+      <div class="counts-grid">
+        <div class="count-item"><span>Pending:</span><strong id="cntPending">0</strong></div>
+        <div class="count-item"><span>Successful:</span><strong id="cntSuccess">0</strong></div>
+        <div class="count-item"><span>Duplicate:</span><strong id="cntDuplicate">0</strong></div>
+        <div class="count-item"><span>Failed:</span><strong id="cntFailed">0</strong></div>
+        <div class="count-item"><span>Uncertain:</span><strong id="cntUncertain">0</strong></div>
+        <div class="count-item"><span>Invalid:</span><strong id="cntInvalid">0</strong></div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="kv-grid">
+        <span class="kv-label">Current AWB:</span>
+        <span id="currentAwbText" class="kv-value mono">-</span>
+        <span class="kv-label">Stage:</span>
+        <span id="currentStageText" class="kv-value">Idle</span>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-heading">Activity Log</div>
+      <div id="activityLogBox" class="log-box"></div>
+    </div>
+
+    <div class="footer-nav">
+      <button id="historyNavBtn">History</button>
+      <button id="settingsNavBtn">Settings</button>
+      <button id="recoveryNavBtn">Recovery</button>
+      <button id="exportNavBtn">Export</button>
+    </div>
+  </div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

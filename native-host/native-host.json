@@ -1,0 +1,9 @@
+{
+  "name": "com.ndr.validation.host",
+  "description": "NDR Validation Automation Local SQLite and File Native Messaging Host",
+  "path": "launch_host.bat",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://ingfgihdkbjenkdfeeghihhegfbimabj/"
+  ]
+}

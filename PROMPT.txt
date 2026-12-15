@@ -1,0 +1,1255 @@
+# NDR Validation Automation — Chrome Extension Development Master Prompt
+
+## 1. Project Objective
+
+Build a complete, production-grade Google Chrome extension named **NDR Validation Automation** for automating my official daily shipment NDR validation work.
+
+I currently process a large number of AWB (Air Waybill) numbers manually through a multi-step Google Form named "DAILY NDR VALIDATION".
+
+The extension must automate this entire repetitive workflow with maximum accuracy, reliability, data integrity, and strict duplicate prevention.
+
+This is an official business workflow, not an experimental automation project. Incorrect submissions, duplicate submissions, incorrect proof uploads, silent failures, and accidental data loss are unacceptable.
+
+Develop the complete working application, not just a prototype, UI demonstration, architecture document, or partially implemented project.
+
+Use the attached Google Form screenshots as the primary visual and functional reference.
+
+## 2. Mandatory Technology Stack
+
+- Chrome Extension Manifest V3
+- Vanilla JavaScript
+- HTML5
+- CSS3
+- Chrome Extension APIs
+- Chrome Content Scripts
+- Chrome Background Service Worker
+- Chrome Side Panel API
+- Chrome Debugger API / Chrome DevTools Protocol where necessary
+- Python 3 Native Messaging Host
+- SQLite database
+- Windows batch or PowerShell installation scripts
+
+Do not use React, Angular, Vue, Tailwind CSS, or unnecessary frontend frameworks.
+
+The application must work locally without requiring any external server, hosting, paid API, cloud database, or subscription.
+
+## 3. Core User Workflow
+
+The workflow must be extremely simple:
+
+1. I manually open the Google Form in any Chrome profile.
+2. I open the extension.
+3. The extension automatically detects the currently opened Google Form.
+4. The extension loads the configuration saved for that Chrome profile.
+5. I paste multiple AWB numbers into the bulk input field.
+6. I click Start.
+7. The extension processes each AWB sequentially.
+8. The extension automatically selects answers, fills fields, uploads proof, and submits the form.
+9. After verifying successful submission, it clicks "Submit another response".
+10. It processes the next AWB.
+11. The automation continues until the queue is completed or a safety condition requires it to pause.
+
+I should not have to manually interact with the Google Form for every submission.
+
+## 4. Automatic Google Form Detection
+
+Do not provide any Google Form URL input field.
+
+I will manually open the required form.
+
+The extension must automatically detect:
+
+- Current Chrome tab ID
+- Google Form identity
+- Form title
+- Current form section
+- Available questions
+- Input field types
+- Radio button options
+- Dropdown options
+- Required fields
+- Navigation buttons
+- File upload fields
+- Submission confirmation page
+- Submit another response link
+
+Use the existing authenticated Chrome browser session.
+
+Do not ask for Google account credentials.
+
+Bind the automation session to the originally detected tab and form identity.
+
+Changing the active browser tab must not redirect automation to another tab.
+
+If the original tab is closed, redirected to an unexpected page, or navigates to another form, immediately pause the automation.
+
+Validate that the detected form matches the supported NDR form structure before enabling Start.
+
+Never submit an unrelated Google Form.
+
+Do not hardcode the entire Google Form URL.
+
+## 5. Google Form Structure
+
+### Step 1: Shipment Type
+
+The first page contains a required radio button question:
+
+Question: Shipment type
+
+Options:
+
+- Forward Shipment
+- Reverse Pickup
+
+The extension must select the configured option and click Next.
+
+### Step 2: Forward Shipment
+
+The Forward Shipment section contains the following fields.
+
+DC Code:
+
+- Required dropdown
+- Automatically extract available options from the actual Google Form
+- Display these options inside the extension configuration
+- Select the exact configured value
+- Never select a random or approximate matching value
+
+Date:
+
+- Required date input
+- Support today's date
+- Support manually configured dates
+- Use the local system timezone
+- Correctly handle Google Forms date input formatting
+- Freeze the resolved date for each batch
+
+AWB:
+
+- Text input
+- Populate using the current AWB from the processing queue
+- Treat AWB numbers as strings
+- Preserve leading zeros
+- Never convert AWB numbers into JavaScript Number values
+- Verify that the exact AWB is present in the field before submission
+- Treat this field as mandatory in the extension even if Google Forms does not mark it as required
+
+Failed Reason:
+
+Required radio button question with the following options:
+
+- Customer refused to give the OTP
+- Customer requested for future delivery
+- Customer unavailable / not reachable
+- Fake Order
+- Misroute
+- Out of delivery area
+- Payment amount dispute
+
+The extension must dynamically discover the actual available options and verify saved selections against them.
+
+Support known field label variants, including the spelling "Faild reason" shown in the attached screenshot, without relying on unsafe fuzzy matching.
+
+NDR Proof:
+
+- Required file upload
+- Maximum one file
+- Maximum file size of 10 MB, subject to the actual form restriction
+- Automatically upload the configured local proof file
+- Verify successful upload before submission
+
+### Reverse Pickup
+
+Support Reverse Pickup as a separate shipment configuration.
+
+Its exact form structure must be dynamically discovered because its screenshot has not been provided.
+
+Do not assume that Forward Shipment and Reverse Pickup have identical fields.
+
+If the Reverse Pickup section cannot be accurately mapped, disable automation for that section until the actual fields have been discovered and verified.
+
+### Final Submission
+
+After completing the form:
+
+1. Validate all configured answers.
+2. Validate the current AWB.
+3. Validate proof upload completion.
+4. Perform the final duplicate check.
+5. Persist the submission intent in SQLite.
+6. Click Submit exactly once.
+7. Verify the actual Google Forms success confirmation.
+8. Update the SQLite database.
+9. Click Submit another response.
+10. Confirm that a fresh form is loaded.
+11. Process the next AWB.
+
+Never use direct, undocumented Google Forms submission endpoints as a shortcut.
+
+Use the actual authenticated browser form workflow.
+
+## 6. Separate Database and Configuration for Every Chrome Profile
+
+This is a mandatory architectural requirement.
+
+Every Chrome profile must have its own completely independent:
+
+- SQLite database
+- Configuration
+- AWB submission history
+- Pending queue
+- Activity logs
+- Batch history
+- Proof file paths
+- Shipment settings
+- Failed reason settings
+- DC Code settings
+- Backup directory
+- Recovery state
+
+Do not use a single common operational database for all Chrome profiles.
+
+On first launch, generate a persistent, cryptographically random profile UUID.
+
+Store this UUID using chrome.storage.local.
+
+Do not use chrome.storage.sync for profile identity or operational configuration.
+
+Pass the profile UUID to the Native Messaging Host.
+
+The Native Messaging Host must use the UUID to locate the correct profile-specific database and configuration directory.
+
+Do not identify profiles using Google email addresses, profile display names, or browser window titles.
+
+Multiple Chrome profiles must be able to run the extension independently without configuration conflicts.
+
+Multiple browser windows belonging to the same Chrome profile must use the same profile database and must not start conflicting automation sessions.
+
+If an existing profile identity is missing, corrupted, or unexpectedly changed, require safe recovery instead of silently creating a replacement database.
+
+### Local Storage Structure
+
+Use a structure similar to:
+
+    %LOCALAPPDATA%\NDR-Automation\
+        profiles\
+            profile-uuid-1\
+                ndr.sqlite
+                backups\
+                logs\
+            profile-uuid-2\
+                ndr.sqlite
+                backups\
+                logs\
+            profile-uuid-3\
+                ndr.sqlite
+                backups\
+                logs\
+        native-host\
+        installation\
+        shared-safety\
+
+Never mix profile-specific configuration or submission history.
+
+## 7. Strict Duplicate Prevention
+
+Duplicate prevention is mandatory and must never be disabled.
+
+Implement duplicate protection at every possible stage.
+
+### Input-Level Protection
+
+Support bulk AWB input using:
+
+- New lines
+- Commas
+- Tabs
+- Spaces
+- Semicolons
+- Excel column copy-paste
+
+Automatically:
+
+- Remove empty entries
+- Trim unwanted surrounding whitespace
+- Preserve leading zeros
+- Detect duplicate AWB numbers
+- Reject malformed entries
+- Detect spreadsheet scientific notation and flag it instead of guessing the original AWB
+- Show total imported entries
+- Show unique AWB count
+- Show invalid AWB count
+- Show duplicate count
+
+Do not silently modify valid AWB numbers.
+
+### Database-Level Protection
+
+Every profile database must have a UNIQUE constraint on the AWB identifier.
+
+Previously confirmed AWBs must be permanently excluded from future submissions.
+
+Changing the following must not bypass duplicate protection:
+
+- Date
+- Shipment type
+- DC Code
+- Failed reason
+- Proof file
+- Batch
+- Browser restart
+- Extension update
+- PC restart
+
+### Queue-Level Protection
+
+The same AWB must never be added multiple times to the active processing queue.
+
+Use atomic SQLite transactions and unique constraints to prevent race conditions.
+
+Allow only one active automation worker per Chrome profile.
+
+### Pre-Submission Protection
+
+Immediately before clicking Submit:
+
+- Recheck the AWB against the database
+- Verify the existing reservation
+- Verify its current submission state
+- Verify that no other worker owns the AWB
+- Verify that the AWB has not already been submitted
+- Persist a durable submission intent
+
+If any check fails, do not click Submit.
+
+### Cross-Profile Duplicate Protection
+
+Keep all operational databases and configurations separate.
+
+To prevent the same AWB from being submitted to the same form by multiple Chrome profiles on this computer, implement an additional minimal shared duplicate-guard registry.
+
+The shared registry must contain only the information required to prevent duplicate submissions, such as:
+
+- Canonical form identity
+- AWB identifier
+- Reservation identifier
+- Submission state
+- Owning profile UUID
+- Timestamp
+
+Do not share profile configuration, proof files, personal account details, or full activity histories.
+
+Use atomic reservations and database uniqueness constraints.
+
+An AWB reserved, submitted, or marked uncertain by another Chrome profile must not be submitted automatically.
+
+If the shared duplicate guard is unavailable, fail closed and pause submissions.
+
+Provide separate counters for duplicates detected inside the current profile and duplicates detected across profiles.
+
+### External Submission Limitation
+
+Local databases cannot independently detect submissions made manually, from another computer, or before the extension was installed.
+
+Support importing authorized existing AWB submission records from CSV.
+
+If authorized Google Form response data becomes available, support reconciliation against that data.
+
+Never falsely claim globally guaranteed duplicate prevention without access to authoritative response records.
+
+## 8. Automatic NDR Proof File Upload
+
+The extension must support configuring a local Windows file path.
+
+Example:
+
+    D:\NDR\Proofs\proof.jpg
+
+Provide a Browse button using a native file picker or an appropriately implemented local file selection mechanism.
+
+Save the selected path in the current Chrome profile configuration.
+
+Implement two proof modes.
+
+### Mode A: Single Proof File
+
+Use one configured proof file for all AWBs in a batch only when the operator explicitly confirms that the proof is applicable to all of those AWBs.
+
+### Mode B: AWB-Based Proof Files
+
+Allow the user to configure a folder.
+
+Example:
+
+    D:\NDR\Proofs\
+        123456789001.jpg
+        123456789002.jpg
+        123456789003.png
+
+Automatically resolve the exact proof filename corresponding to the current AWB.
+
+If no file exists or multiple ambiguous files match the same AWB, do not submit.
+
+### File Upload Implementation
+
+Normal Chrome extension JavaScript cannot freely assign arbitrary local file paths to protected browser file inputs.
+
+Implement actual file upload functionality using the appropriate Chrome Debugger API and Chrome DevTools Protocol capabilities, including DOM.setFileInputFiles where applicable.
+
+Handle Google Forms file upload dialogs, nested frames, and cross-origin iframe targets where necessary.
+
+Use Native Messaging for filesystem operations.
+
+Do not use unreliable screen-coordinate clicking, clipboard tricks, arbitrary keyboard macros, or fake upload status indicators.
+
+Do not bypass browser security controls.
+
+### File Validation
+
+Before uploading, verify:
+
+- File exists
+- File is readable
+- File size is within the actual form limit
+- File extension is supported
+- File content type is valid
+- File is not empty
+- Correct file is associated with the AWB
+- SHA-256 file hash
+- File has not unexpectedly changed after batch configuration
+
+After upload, verify:
+
+- Actual upload completion
+- Uploaded filename
+- Presence of the attachment in the form
+- Absence of upload errors
+- Correct file selection
+
+Never click Submit if the proof is missing, incorrect, ambiguous, or still uploading.
+
+If automated file upload is not supported by the actual Google Forms dialog, stop and report the limitation instead of pretending that the upload succeeded.
+
+## 9. Automation Engine
+
+Build a reliable sequential state-machine-based automation engine.
+
+Use the following states:
+
+    IDLE
+    FORM_DETECTING
+    CONFIG_VALIDATING
+    QUEUE_PREPARING
+    DUPLICATE_CHECKING
+    AWB_RESERVED
+    SHIPMENT_SELECTING
+    SECTION_LOADING
+    FIELDS_FILLING
+    PROOF_VALIDATING
+    FILE_UPLOADING
+    PRE_SUBMISSION_VALIDATION
+    READY_TO_SUBMIT
+    SUBMITTING
+    VERIFYING_SUBMISSION
+    SUBMITTED
+    LOADING_NEXT_RESPONSE
+    PAUSED
+    STOPPED
+    FAILED
+    UNCERTAIN
+    COMPLETED
+
+Only allow explicitly valid state transitions.
+
+Persist critical state transitions in SQLite.
+
+Never process multiple AWBs simultaneously within the same Chrome profile.
+
+The processing engine must continue working when the extension popup or side panel is closed.
+
+Do not depend on an always-running Manifest V3 service worker.
+
+Design the engine to recover safely from service worker suspension using persisted state, appropriate extension events, Native Messaging connections, and controlled recovery.
+
+## 10. Form Element Detection
+
+Use robust semantic DOM detection.
+
+Prefer:
+
+- Accessible labels
+- ARIA attributes
+- Question text
+- Element roles
+- Input types
+- Section containers
+- Verified button text
+- Stable form identifiers
+
+Use MutationObserver and condition-based waiting for asynchronously loaded elements.
+
+Do not rely entirely on:
+
+- Generated CSS classes
+- Random element IDs
+- Fixed element indexes
+- Absolute XPath
+- Screen coordinates
+- Arbitrary fixed sleep durations
+
+Support configurable timeouts.
+
+Every important element must be uniquely identified.
+
+If multiple elements match a critical selector, pause instead of guessing.
+
+If the form structure changes unexpectedly, invalidate the previous form mapping and require safe re-detection.
+
+## 11. Pre-Submission Verification
+
+Immediately before each submission, perform a strict read-back verification of the actual form.
+
+Compare:
+
+- Original form identity
+- Shipment type
+- DC Code
+- Validation date
+- AWB
+- Failed reason
+- Uploaded proof
+- Required fields
+- Current processing state
+- Duplicate protection status
+- Pending validation errors
+
+Compare the actual selected values against the immutable batch configuration.
+
+Do not assume that clicking a radio button or dropdown automatically selected the intended value.
+
+If any value does not match exactly, block submission.
+
+Never automatically choose default answers when configured answers are unavailable.
+
+## 12. Submission Confirmation and Exactly-Once Safety
+
+Click Submit only once for each submission attempt.
+
+A click event alone must never be considered a successful submission.
+
+Confirm success using the actual Google Forms confirmation page and verified submission confirmation indicators.
+
+Only after receiving a valid confirmation:
+
+- Mark the AWB as submitted
+- Save submission timestamp
+- Update the duplicate registry
+- Update progress counters
+- Load the next response
+
+If the connection is lost after clicking Submit but before receiving confirmation, mark the submission as UNCERTAIN.
+
+Never automatically retry an uncertain submission.
+
+If Chrome crashes during submission, recover the AWB as uncertain unless reliable evidence proves its final state.
+
+Provide a manual reconciliation interface for uncertain submissions.
+
+Reconciliation must require actual verification from authorized form response records before allowing an uncertain AWB to be submitted again.
+
+Do not release uncertain duplicate reservations automatically after a timeout.
+
+Prioritize preventing duplicate submissions over automatically completing every AWB.
+
+## 13. SQLite Database
+
+Use actual persistent SQLite through the Python Native Messaging Host.
+
+Do not simulate SQLite using localStorage, JSON files, or JavaScript arrays.
+
+Each profile database must contain at least the following tables:
+
+### settings
+
+Stores profile-specific configuration.
+
+### form_profiles
+
+Stores verified form structure and field mappings.
+
+### batches
+
+Stores batch metadata and immutable configuration snapshots.
+
+### awb_registry
+
+Stores permanent AWB identifiers and duplicate protection states.
+
+### submission_attempts
+
+Stores individual submission attempts and confirmation evidence.
+
+### processing_queue
+
+Stores persistent queue entries.
+
+### proof_files
+
+Stores proof metadata, file paths, and SHA-256 hashes.
+
+### activity_logs
+
+Stores timestamped automation logs.
+
+### recovery_state
+
+Stores interrupted workflow state.
+
+### schema_migrations
+
+Maintains database schema versions.
+
+Implement:
+
+- UNIQUE constraints
+- Foreign keys
+- Parameterized SQL statements
+- Atomic transactions
+- Appropriate indexes
+- WAL journal mode where suitable
+- Reliable durability settings
+- Busy timeout handling
+- Database integrity checking
+- Schema migration
+- Safe database backups
+
+Never silently recreate a missing or corrupted production database.
+
+Never delete successful submission records automatically.
+
+Use the SQLite Backup API or another transactionally safe backup method.
+
+## 14. Chrome Extension UI
+
+The UI must look like a simple, professional, human-designed business utility.
+
+Do not create an AI-generated SaaS dashboard design.
+
+### Design Requirements
+
+- Simple native-looking interface
+- White or neutral gray background
+- Compact rectangular inputs
+- Standard system fonts
+- Subtle borders
+- Minimal border radius
+- Clear labels
+- Standard buttons
+- Traditional data tables
+- Compact spacing
+- Functional layout
+- Clear error messages
+
+Do not use:
+
+- Gradients
+- Glassmorphism
+- Excessive animations
+- Large decorative icons
+- Floating decorative cards
+- Unnecessary shadows
+- Oversized headings
+- Marketing-style content
+- Emojis throughout the interface
+
+Use a Chrome Side Panel as the main interface so that I can observe the automation while the Google Form remains visible.
+
+The extension toolbar popup may provide a simple status summary and a button to open the main panel.
+
+### Main Interface Layout
+
+    NDR VALIDATION AUTOMATION
+    ---------------------------------
+    Form: DAILY NDR VALIDATION
+    Status: Ready
+    Database: Connected
+    ---------------------------------
+    Shipment Type: [Forward Shipment]
+    DC Code:       [Select DC Code  ]
+    Date:          [Today's Date    ]
+    Failed Reason: [Select Reason   ]
+    Proof Mode:    [Single File     ]
+    Proof Path:    [Path...] [Browse]
+    ---------------------------------
+    Bulk AWB Numbers
+
+    [                              ]
+    [                              ]
+    [                              ]
+    [                              ]
+
+    Total: 100 | Unique: 95
+    Duplicates: 5 | Invalid: 0
+
+    [START] [PAUSE] [RESUME] [STOP]
+    ---------------------------------
+    Progress: 45 / 95
+    [================              ]
+
+    Pending:    50
+    Successful: 45
+    Duplicate:   5
+    Failed:      0
+    Uncertain:   0
+    ---------------------------------
+    Current AWB: 123456789001
+    Status: Uploading proof...
+    ---------------------------------
+    ACTIVITY LOG
+
+    [00:01] Form detected
+    [00:02] Configuration validated
+    [00:03] Duplicate skipped
+    [00:04] AWB submitted successfully
+    ---------------------------------
+    [History] [Settings] [Export]
+
+Do not include a Form URL field.
+
+Do not include a manual Chrome profile selector.
+
+All profile detection must be automatic.
+
+## 15. Configuration Management
+
+Automatically save the configuration for the current Chrome profile.
+
+Configuration must include:
+
+- Shipment type
+- DC Code
+- Date mode
+- Custom date
+- Failed reason
+- Proof upload mode
+- Proof file path
+- Proof folder path
+- Submission pacing
+- Element timeout
+- Upload timeout
+- Safe retry count
+- Batch verification preferences
+
+Support independent saved settings for Forward Shipment and Reverse Pickup.
+
+Validate saved settings whenever the actual Google Form is detected.
+
+When a batch starts, create an immutable configuration snapshot.
+
+Changes to settings must not alter an already running batch.
+
+## 16. Start, Pause, Resume, and Stop
+
+### Start
+
+Validate:
+
+- Active Google Form
+- Correct form structure
+- Database connectivity
+- Saved configuration
+- Bulk AWB input
+- Duplicate registry
+- Proof file availability
+- All required permissions
+
+Create the persistent queue and begin processing.
+
+### Pause
+
+Pause at the next safe processing boundary.
+
+If a submission has already been initiated, complete confirmation handling or mark it uncertain before entering the paused state.
+
+### Resume
+
+Resume using the persisted queue and batch configuration.
+
+Perform all safety checks again.
+
+Do not restart completed AWBs.
+
+### Stop
+
+Stop the automation safely.
+
+Do not delete the queue.
+
+Do not reset duplicate protection.
+
+Do not interrupt database transactions.
+
+Preserve all progress and recovery information.
+
+## 17. Live Progress Monitoring
+
+Display:
+
+- Total imported AWBs
+- Unique AWBs
+- Pending AWBs
+- Successful submissions
+- Duplicate skips
+- Invalid entries
+- Failed submissions
+- Uncertain submissions
+- Current AWB
+- Current processing stage
+- Batch start time
+- Elapsed time
+- Progress percentage
+- Estimated remaining time when enough data is available
+
+Progress counters must be derived from authoritative database state, not unreliable temporary counters.
+
+Do not show a successful submission until it has been confirmed and persisted.
+
+## 18. Submission History
+
+Provide a separate history page using a traditional data table.
+
+Columns:
+
+- Serial number
+- AWB
+- Shipment type
+- DC Code
+- Validation date
+- Failed reason
+- Proof filename
+- Status
+- Submission timestamp
+- Batch ID
+- Error details
+
+Provide:
+
+- AWB search
+- Date filtering
+- Status filtering
+- Batch filtering
+- Pagination
+- CSV export
+- Successful submission export
+- Duplicate export
+- Failed submission export
+- Uncertain submission export
+
+CSV exports must preserve AWB strings and leading zeros.
+
+Protect exported CSV files against spreadsheet formula injection.
+
+Do not provide an ordinary history-clearing feature that removes permanent duplicate protection records.
+
+## 19. Retry and Error Handling
+
+Retries are allowed only for operations that are confirmed safe and idempotent.
+
+Examples:
+
+- Form element discovery
+- Page loading
+- Pre-submission field filling
+- File existence checking
+- Upload preparation
+
+Never blindly retry the Submit action.
+
+Use bounded retry counts with backoff.
+
+Do not aggressively send requests or bypass Google rate limits.
+
+Handle:
+
+- Network disconnection
+- Slow network
+- Browser crash
+- Chrome profile closure
+- Service worker suspension
+- Native Messaging disconnection
+- SQLite database lock
+- Database corruption
+- Missing proof file
+- Unsupported file type
+- File size restriction
+- Upload failure
+- Expired Google session
+- CAPTCHA
+- Changed form questions
+- Missing dropdown options
+- Missing required fields
+- Unexpected redirects
+- Submission confirmation failure
+- Multiple automation sessions
+- Shared duplicate guard failure
+
+For authentication challenges, CAPTCHA, or restricted access, pause and allow the user to resolve them manually.
+
+Do not bypass Google security mechanisms.
+
+Every error must have a clear message, recovery action, and corresponding activity log.
+
+## 20. Dry Run and Batch Preview
+
+Provide a Dry Run mode.
+
+Dry Run must:
+
+- Detect the form
+- Validate configuration
+- Check AWB duplicates
+- Validate proof files
+- Fill the form
+- Verify actual selected values
+- Never click Submit
+
+Clearly label Dry Run operations so they are not confused with actual successful submissions.
+
+Before starting a real batch, show:
+
+- Number of valid AWBs
+- Number of duplicate AWBs
+- Number of invalid AWBs
+- Missing proof count
+- Selected shipment type
+- DC Code
+- Date
+- Failed reason
+- Proof mode
+- Batch configuration
+
+Require explicit confirmation that the supplied proof and selected validation reasons genuinely apply to the AWBs being processed.
+
+## 21. Security and Privacy
+
+All operational data must remain local.
+
+Do not implement telemetry, analytics, external logging, or third-party data collection.
+
+Do not send AWB numbers or proof files to any service other than the authorized Google Form workflow.
+
+Do not collect or store:
+
+- Google passwords
+- Browser cookies
+- Authentication tokens
+- Session credentials
+- Unnecessary Google account information
+
+Use minimum required Chrome permissions.
+
+Restrict automation permissions to relevant Google Forms and required upload origins.
+
+Attach the debugger only to the authorized automation tab and detach it safely when no longer required.
+
+Restrict Native Messaging access to the approved extension identity.
+
+Validate Native Messaging request types, payload sizes, profile UUIDs, and filesystem paths.
+
+Prevent path traversal and arbitrary command execution.
+
+Do not expose an unauthenticated local HTTP API.
+
+The Native Messaging Host must never execute arbitrary commands supplied by the extension.
+
+## 22. Python Native Messaging Host
+
+Develop a complete Windows-compatible Native Messaging Host.
+
+Responsibilities:
+
+- Profile-specific SQLite management
+- Profile directory initialization
+- Shared duplicate guard management
+- Transactional AWB reservation
+- Queue persistence
+- Configuration management
+- Local file validation
+- Native file browsing
+- SHA-256 hashing
+- CSV generation
+- Database backup
+- Database integrity checking
+- Recovery management
+
+Implement the official Chrome Native Messaging protocol using correctly framed JSON messages.
+
+Use structured request IDs and response objects.
+
+Keep diagnostic logging separate from the protocol output stream.
+
+Use persistent Native Messaging connections where appropriate.
+
+Handle unexpected disconnections safely.
+
+## 23. One-Click Windows Installation
+
+Provide the following files:
+
+- INSTALL.bat
+- UNINSTALL.bat
+- REPAIR.bat
+- BACKUP.bat
+- RESTORE.bat
+
+The installer must:
+
+- Check Python installation
+- Validate required dependencies
+- Create application directories
+- Install the Native Messaging Host
+- Register the Native Messaging Host in the appropriate Windows registry location
+- Configure the allowed Chrome extension ID
+- Validate installation
+- Display clear installation instructions
+
+Use a stable extension ID across updates.
+
+Do not require unnecessary administrator privileges.
+
+Do not install unrelated dependencies.
+
+If Chrome requires the user to enable Developer Mode and manually load the unpacked extension, document the exact steps.
+
+Do not claim that an unpacked extension can always be silently installed into Chrome.
+
+Uninstalling must preserve operational databases and backups by default.
+
+## 24. Project Structure
+
+Create a clean modular project structure similar to:
+
+    NDR-Validation-Automation/
+        extension/
+            manifest.json
+            background/
+                service-worker.js
+                session-manager.js
+                message-router.js
+                recovery-manager.js
+            automation/
+                automation-engine.js
+                state-machine.js
+                form-detector.js
+                form-mapper.js
+                form-filler.js
+                file-uploader.js
+                submission-validator.js
+                confirmation-detector.js
+                queue-controller.js
+            content/
+                content-script.js
+                dom-utils.js
+                google-forms-adapter.js
+            ui/
+                popup.html
+                popup.js
+                sidepanel.html
+                sidepanel.js
+                settings.html
+                settings.js
+                history.html
+                history.js
+                recovery.html
+                recovery.js
+                styles.css
+            services/
+                native-messaging.js
+                profile-manager.js
+                configuration-service.js
+                duplicate-service.js
+                logging-service.js
+            icons/
+        native-host/
+            host.py
+            database.py
+            migrations.py
+            profile_manager.py
+            duplicate_guard.py
+            queue_manager.py
+            file_manager.py
+            backup_manager.py
+            recovery_manager.py
+            csv_exporter.py
+            protocol.py
+            native-host.json
+        tests/
+            unit/
+            integration/
+            fixtures/
+            browser/
+            recovery/
+        scripts/
+        INSTALL.bat
+        UNINSTALL.bat
+        REPAIR.bat
+        BACKUP.bat
+        RESTORE.bat
+        README.md
+        ARCHITECTURE.md
+        PRD.md
+        CHANGELOG.md
+
+Maintain separation of concerns.
+
+Do not put the complete application inside a single JavaScript or Python file.
+
+## 25. Mandatory Testing
+
+Create automated tests wherever technically feasible.
+
+Test the following scenarios:
+
+1. Duplicate AWBs in the same pasted list.
+2. Previously submitted AWBs.
+3. Duplicates from previous batches.
+4. AWBs containing leading zeros.
+5. Very long AWB identifiers.
+6. Invalid AWB input.
+7. Empty AWB input.
+8. Independent Chrome profile configurations.
+9. Independent SQLite databases.
+10. Cross-profile duplicate reservations.
+11. Concurrent reservation conflicts.
+12. Multiple browser windows.
+13. Browser tab switching.
+14. Browser tab closure.
+15. Browser restart.
+16. Service worker suspension.
+17. Native Messaging interruption.
+18. SQLite database locking.
+19. Missing proof file.
+20. Invalid proof file.
+21. Proof larger than the allowed limit.
+22. Incorrect proof filename.
+23. Proof file changed during processing.
+24. Slow file upload.
+25. Failed file upload.
+26. Changed Google Form structure.
+27. Missing dropdown option.
+28. Incorrect radio button selection.
+29. Incorrect AWB read-back.
+30. Network disconnect before submission.
+31. Network disconnect after submission.
+32. Missing confirmation page.
+33. Crash immediately before Submit.
+34. Crash immediately after Submit.
+35. Crash after confirmation but before database commit.
+36. Successful submission followed by restart.
+37. Batch pause and resume.
+38. Batch stop and recovery.
+39. Database backup and restore.
+40. Missing or corrupted profile identity.
+41. Configuration changes during an active batch.
+42. Large bulk queues containing at least 10,000 AWBs.
+43. Google authentication challenges.
+44. Unsupported Reverse Pickup form structure.
+45. Extension update with existing production data.
+
+Use a local mock Google Form or authorized test Google Form for automated integration testing.
+
+Never perform bulk test submissions against the actual official production Google Form.
+
+## 26. Mandatory Acceptance Criteria
+
+The project must not be considered completed until:
+
+- No Form URL input is required.
+- Currently opened Google Form is automatically detected.
+- Actual form fields can be mapped accurately.
+- Configuration is automatically saved.
+- Every Chrome profile has a separate persistent SQLite database.
+- Multiple profiles operate without configuration conflicts.
+- Bulk AWB input works correctly.
+- Duplicate protection is permanently enabled.
+- Concurrent duplicate submissions are prevented within the supported local scope.
+- Actual local proof files can be uploaded in a verified supported browser workflow.
+- Form answers are read back and validated before submission.
+- Successful submissions are confirmed before being recorded.
+- Submit another response navigation works.
+- Pending queues survive browser restarts.
+- Uncertain submissions are never automatically repeated.
+- Start, Pause, Resume, and Stop work correctly.
+- Closing the extension interface does not cancel the running batch.
+- History and CSV export work.
+- Database backups work.
+- Installer and repair scripts work.
+- UI is simple, compact, and professional.
+- No fake features, placeholder implementations, TODO-only modules, or simulated production functionality remain.
+- All supported features have appropriate tests.
+- Known limitations are documented accurately.
+
+## 27. Development Execution Instructions
+
+First inspect the existing workspace and the attached Google Form screenshots.
+
+Then:
+
+1. Create PRD.md containing all functional and non-functional requirements.
+2. Create ARCHITECTURE.md containing the complete technical architecture.
+3. Create a development implementation checklist.
+4. Implement the Chrome Extension foundation.
+5. Implement Native Messaging and SQLite.
+6. Implement profile isolation.
+7. Implement duplicate prevention.
+8. Implement form detection and dynamic mapping.
+9. Implement the form automation state machine.
+10. Implement actual file upload.
+11. Implement submission verification.
+12. Implement crash recovery.
+13. Implement the complete UI.
+14. Implement history, logs, and CSV exports.
+15. Implement installation and recovery scripts.
+16. Execute unit and integration tests.
+17. Fix discovered bugs.
+18. Perform security and reliability audits.
+19. Document unsupported or unverified behavior.
+20. Deliver the complete working project.
+
+Do not stop after creating the PRD or architecture.
+
+Do not stop after creating the user interface.
+
+Do not implement dummy functions and mark them as completed.
+
+Do not fabricate successful test results.
+
+Continue implementation and testing until all verifiable acceptance criteria are satisfied.
+
+If a requirement encounters a genuine browser restriction, document the exact restriction and implement a safe supported alternative where possible.
+
+## 28. Non-Negotiable Final Rules
+
+- No manually entered Google Form URL.
+- No manually selected Chrome profile.
+- Separate SQLite database for every Chrome profile.
+- Separate configuration for every Chrome profile.
+- No duplicate submissions within the supported duplicate protection scope.
+- No incorrect AWB submissions.
+- No knowingly incorrect validation reasons.
+- No incorrect proof uploads.
+- No blind submission retries.
+- No parallel AWB submissions within a profile.
+- No silent errors.
+- No unnecessary frameworks.
+- No external server.
+- No paid dependencies.
+- No fake functionality.
+- No unnecessary UI complexity.
+
+Always prioritize correctness, data integrity, and duplicate prevention over processing speed.
+
+When the system is uncertain, it must stop safely instead of guessing.
+
+Build this as a reliable, maintainable, production-grade Windows Chrome extension for official daily business operations.
