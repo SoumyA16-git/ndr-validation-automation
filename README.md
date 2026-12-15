@@ -2,21 +2,25 @@
 
 **NDR Validation Automation** is a local Google Chrome Extension (Manifest V3) paired with a standalone Windows Native Messaging Host (`ndr-host.exe`) and profile-isolated SQLite databases. It automates daily **DAILY NDR VALIDATION** Google Form submissions with strict duplicate prevention, proof validation, and crash recovery.
 
+- **Latest Release Download**: https://github.com/SoumyA16-git/ndr-validation-automation/releases/latest
+- **Direct Setup ZIP (`v1.0.0`)**: https://github.com/SoumyA16-git/ndr-validation-automation/releases/download/v1.0.0/NDR-Validation-Automation-v1.0.0-Setup.zip
+
 ---
 
 ## 1. Requirements (Target Windows PC)
 
 - **Operating System**: Windows 10 / 11
 - **Browser**: Google Chrome
-- **Python / External Dependencies**: **None required** on target PCs. The bundled [native-host/ndr-host.exe](file:///c:/Users/Beauty%20Patra/Documents/DAILY%20NDR%20VALIDATION/native-host/ndr-host.exe) already packages the Python runtime, `sqlite3`, and native Windows file picker (`tkinter`).
+- **Python / External Dependencies**: **None required** on target PCs. The bundled [`native-host/ndr-host.exe`](native-host/ndr-host.exe) already packages the Python runtime, `sqlite3`, and native Windows file picker (`tkinter`).
 - **Administrator Privileges**: **Not required** (registers under `HKEY_CURRENT_USER`).
 
 ---
 
 ## 2. How to Install on Any Windows PC
 
-### Step 1: Copy the Folder
-Copy the entire **DAILY NDR VALIDATION** project folder to a permanent location on the PC (for example, `D:\NDR-Validation-Automation\`).  
+### Step 1: Download & Extract the Setup ZIP
+1. Download **`NDR-Validation-Automation-v1.0.0-Setup.zip`** from the [GitHub Releases](https://github.com/SoumyA16-git/ndr-validation-automation/releases/latest) page.
+2. Extract the ZIP to a permanent folder on the PC (for example, `D:\NDR-Validation-Automation\`).  
 *(Do not delete or move the `extension\` folder after loading it in Chrome.)*
 
 ### Step 2: Run the One-Click Installer
